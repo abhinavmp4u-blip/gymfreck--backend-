@@ -264,6 +264,16 @@ app.get('/progress/weight/:email', async (req, res) => {
   }
 });
 
+// ── Keep-alive ping (prevents Render free tier sleep) ──────
+app.get('/ping', (req, res) => res.json({ status: 'alive' }));
+
 // ── Start server ────────────────────────────────────────────
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`🚀 GymFreck backend running on port ${PORT}`));
+app.listen(PORT, () => {
+  console.log(`🚀 GymFreck backend running on port ${PORT}`);
+  // Self-ping every 14 minutes to prevent Render sleep
+  setInterval(() => {
+    const https = require('https');
+    https.get('https://gymfreck-backend.onrender.com/ping', () => {}).on('error', () => {});
+  }, 14 * 60 * 1000);
+});
