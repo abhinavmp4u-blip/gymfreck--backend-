@@ -7,13 +7,10 @@ const app = express();
 
 // ── Middleware ──────────────────────────────────────────────
 app.use(cors({
-  origin: [
-    'http://localhost:4200',
-    'https://gymfreck.vercel.app',
-    'https://gymtreck-backend.onrender.com',
-    /\.vercel\.app$/,
-    /\.netlify\.app$/
-  ],
+  origin: function(origin, callback) {
+    // Allow all origins (mobile apps, any Vercel URL, localhost)
+    callback(null, true);
+  },
   methods: ['GET','POST','PUT','DELETE','OPTIONS'],
   credentials: true
 }));
